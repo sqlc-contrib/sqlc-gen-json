@@ -3,7 +3,7 @@
 [![CI](https://github.com/sqlc-contrib/sqlc-gen-json/actions/workflows/ci.yml/badge.svg)](https://github.com/sqlc-contrib/sqlc-gen-json/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/sqlc-contrib/sqlc-gen-json?include_prereleases)](https://github.com/sqlc-contrib/sqlc-gen-json/releases)
 [![License](https://img.shields.io/github/license/sqlc-contrib/sqlc-gen-json)](LICENSE)
-[![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](https://go.dev)
+[![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![sqlc](https://img.shields.io/badge/sqlc-compatible-blue)](https://sqlc.dev)
 
 A [sqlc](https://sqlc.dev) plugin that writes the `GenerateRequest` sqlc would

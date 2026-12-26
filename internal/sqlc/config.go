@@ -5,7 +5,12 @@ package sqlc
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"path"
+	"path/filepath"
+	"strings"
 )
 
 // PluginName is the name under which this plugin is typically registered
@@ -38,20 +43,50 @@ type Options struct {
 	EmitDefaults bool `json:"emit_defaults,omitempty"`
 }
 
-// ParseOptions decodes the JSON plugin options payload. Unknown fields are
-// rejected to catch typos in sqlc.yaml. Defaults are applied for any
-// option left unset.
+// ParseOptions decodes the JSON plugin options payload. Unknown fields and
+// trailing tokens are rejected to catch typos in sqlc.yaml. Defaults are
+// applied for any option left unset, and Filename/Indent are validated.
 func ParseOptions(data []byte) (Options, error) {
 	var opts Options
-	if len(data) > 0 {
-		dec := json.NewDecoder(bytes.NewReader(data))
+	if trimmed := bytes.TrimSpace(data); len(trimmed) > 0 {
+		dec := json.NewDecoder(bytes.NewReader(trimmed))
 		dec.DisallowUnknownFields()
 		if err := dec.Decode(&opts); err != nil {
 			return opts, fmt.Errorf("decode plugin options: %w", err)
 		}
+		if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+			return opts, fmt.Errorf("decode plugin options: unexpected trailing data")
+		}
 	}
 	opts.applyDefaults()
+	if err := opts.Validate(); err != nil {
+		return opts, err
+	}
 	return opts, nil
+}
+
+// Validate checks that Filename is a safe relative path and Indent is either
+// CompactIndentSentinel or whitespace-only.
+func (o Options) Validate() error {
+	if strings.TrimSpace(o.Filename) == "" {
+		return fmt.Errorf("plugin option %q must not be empty", "filename")
+	}
+	slashed := filepath.ToSlash(o.Filename)
+	if filepath.IsAbs(o.Filename) || strings.HasPrefix(slashed, "/") {
+		return fmt.Errorf("plugin option %q must be a relative path, got %q", "filename", o.Filename)
+	}
+	clean := path.Clean(slashed)
+	if clean == "." || clean == ".." || strings.HasPrefix(clean, "../") {
+		return fmt.Errorf("plugin option %q escapes output directory: %q", "filename", o.Filename)
+	}
+	if o.Indent != CompactIndentSentinel {
+		for _, r := range o.Indent {
+			if r != ' ' && r != '\t' {
+				return fmt.Errorf("plugin option %q must contain only spaces or tabs (or %q), got %q", "indent", CompactIndentSentinel, o.Indent)
+			}
+		}
+	}
+	return nil
 }
 
 func (o *Options) applyDefaults() {
