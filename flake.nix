@@ -1,6 +1,11 @@
 {
   description = "sqlc-gen-json - sqlc codegen plugin that emits the GenerateRequest as JSON";
 
+  nixConfig = {
+    extra-substituters = [ "https://ralch.cachix.org" ];
+    extra-trusted-public-keys = [ "ralch.cachix.org-1:ti5RSqCJwd+VIv7dlxJEAVD98KIJDLxj1yJY+S80Q3A=" ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
@@ -25,7 +30,7 @@
           # — go's `go mod vendor` would otherwise prune package paths,
           # because buildGoModule runs it before all imports are visible.
           proxyVendor = true;
-          vendorHash = "sha256-etsAXIq/ruevtJqawFdewNM74RsfycGmHbVgh9a0dz8=";
+          vendorHash = "sha256-qwCjHutFesXM6mLh7/U4eyEKeIgSiwG1ELlQxOUWdRQ=";
         };
       in
       {

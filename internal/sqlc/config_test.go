@@ -57,4 +57,39 @@ var _ = Describe("ParseOptions", func() {
 			Expect(err).To(HaveOccurred())
 		})
 	})
+
+	When("the payload is whitespace-only", func() {
+		It("returns defaults", func() {
+			opts, err := sqlc.ParseOptions([]byte("   \n\t  "))
+			Expect(err).NotTo(HaveOccurred())
+			Expect(opts.Filename).To(Equal("generate_request.json"))
+		})
+	})
+
+	When("the payload has trailing JSON tokens", func() {
+		It("rejects trailing data", func() {
+			_, err := sqlc.ParseOptions([]byte(`{"filename":"a.json"}{"extra":1}`))
+			Expect(err).To(MatchError(ContainSubstring("trailing data")))
+		})
+	})
+
+	When("filename is unsafe", func() {
+		DescribeTable("rejects invalid paths",
+			func(payload string) {
+				_, err := sqlc.ParseOptions([]byte(payload))
+				Expect(err).To(HaveOccurred())
+			},
+			Entry("whitespace filename", `{"filename":"   "}`),
+			Entry("absolute path", `{"filename":"/etc/passwd"}`),
+			Entry("parent traversal", `{"filename":"../escape.json"}`),
+			Entry("nested traversal", `{"filename":"a/../../escape.json"}`),
+		)
+	})
+
+	When("indent contains non-whitespace characters", func() {
+		It("rejects invalid indent", func() {
+			_, err := sqlc.ParseOptions([]byte(`{"indent":"abc"}`))
+			Expect(err).To(MatchError(ContainSubstring("indent")))
+		})
+	})
 })
