@@ -61,7 +61,7 @@ jobs:
       - name: Setup Cachix
         uses: cachix/cachix-action@v18
         with:
-          name: ralch
+          name: nixos-contrib
           skipPush: true
 
       - name: Run Vet
@@ -95,7 +95,7 @@ jobs:
       - name: Setup Cachix
         uses: cachix/cachix-action@v18
         with:
-          name: ralch
+          name: nixos-contrib
           skipPush: true
 
       - name: Build WASM with Nix
