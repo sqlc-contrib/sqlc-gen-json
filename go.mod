@@ -5,8 +5,8 @@ go 1.26.10
 tool github.com/onsi/ginkgo/v2/ginkgo
 
 require (
-	github.com/onsi/ginkgo/v2 v2.40.1
-	github.com/onsi/gomega v1.47.2
+	github.com/onsi/ginkgo/v2 v2.40.2
+	github.com/onsi/gomega v1.47.4
 	github.com/sqlc-dev/plugin-sdk-go v1.23.0
 	google.golang.org/protobuf v1.36.12
 )
