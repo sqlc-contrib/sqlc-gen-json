@@ -25,7 +25,7 @@
           # — go's `go mod vendor` would otherwise prune package paths,
           # because buildGoModule runs it before all imports are visible.
           proxyVendor = true;
-          vendorHash = "sha256-8B5l+n5JqiKA+YGBbZ1vGsTW6XaUL05KEliAP4ywwCg=";
+          vendorHash = "sha256-ipKcvp63BKhJLvO5EkhgXUFl5ae+e1lHVlcrs8kLBfc=";
         };
       in
       {
